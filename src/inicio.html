@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>CityBike (Umu)</title>
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+    <link rel="stylesheet" href="inicio.css">
+</head>
+<body>
+  
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id=menuheader>
+    <div id="imagen1">
+        <i class="lnr lnr-menu"></i>
+        <i class="lnr lnr-exit"id="exitIcon"></i>
+        <i class="lnr lnr-user"></i>
+    </div>
+    <div id="menu1">
+        <!-- Contenido del menú -->
+    </div>
+    </div>
+</div>
+<div id="migasdepan">
+<ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="#">CityBike</a></li>
+        <li><a href="#">Inicio</a></li>
+    </ul>
+
+</div>
+
+<div id="opciones">
+    <h2>Servicios disponibles:</h2>
+    <!-- Elemento select para el desplegable -->
+    <select id="servicioSelect">
+        <option value="alquilar">Alquilar</option>
+        <option value="reservar">Reservar</option>
+        <option value="reservar">Dejar bicicleta</option>
+    </select>
+
+</div>
+
+<div id=contenido>
+	<div id=reserva>
+    <p>Para reservar pulse aquí:</p>
+    <div class="reserva_button_container" data-commentid="1"></div>
+	</div>
+	<div id=alquiler>
+    <p>Para alquilar pulse aquí:</p>
+    <div class="alquiler_button_container" data-commentid="2"></div>
+    </div>
+	<div id=dejar>
+    <p>Para dejar bicicletas pulse aquí:</p>
+    <div class="dejar_button_container" data-commentid="3"></div>
+    </div>
+</div>
+
+<footer>
+	<div><p>CityBike Copyright 2024</p></div>
+    
+    <div>    <i class="lnr lnr-phone"></i>
+    <p>Teléfono Contacto</p></div>
+
+    <div>    <i class="lnr lnr-eye"></i>
+    <p>Politica de privacidad y cookies</p></div>
+
+</footer>
+
+<!-- Load React. -->
+<!-- Nota: cuando despliegues, reemplaza "development.js" con "production.min.js". -->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+<!-- Importa y renderiza el componente AlquilerButton -->
+
+<script src="Alquiler_button.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const exitIcon = document.getElementById('exitIcon');
+
+        // Agregar un evento de clic al icono de salida
+        exitIcon.addEventListener('click', function() {
+            // Mostrar una ventana emergente para confirmar el cierre de sesión
+            const confirmLogout = confirm('¿Quieres cerrar la sesión?');
+
+            // Si el usuario confirma el cierre de sesión, realiza la acción
+            if (confirmLogout) {
+                // Aquí puedes añadir la lógica para cerrar la sesión (por ejemplo, redirigir a la página de inicio de sesión)
+                alert('¡Sesión cerrada exitosamente!');
+                // Simular redirección a la página de inicio de sesión
+                window.location.href = "login.html"; 
+            } else {
+                // Si el usuario cancela, no hacer nada
+                console.log('El usuario canceló el cierre de sesión.');
+            }
+            
+        });
+    });
+    
+    
+</script>
+    <script>
+        // Obtener el elemento select por su ID
+        const colorSelect = document.getElementById('servicioSelect');
+
+        // Agregar un evento de cambio al select
+        servicioSelect.addEventListener('change', function() {
+            // Obtener el valor seleccionado
+            const selectedServicio = servicioSelect.value;
+            console.log('Servicio seleccionado:', selectedServicio);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>CityBike Management</title>
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+    <link rel="stylesheet" href="inicio.css">
+</head>
+<body>
+
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id="menuheader">
+        <div id="imagen1">
+            <i class="lnr lnr-menu"></i>
+            <i class="lnr lnr-exit" id="exitIcon"></i>
+            <i class="lnr lnr-user"></i>
+        </div>
+        <div id="menu1">
+            <!-- Contenido del menú -->
+        </div>
+    </div>
+</div>
+<div id="migasdepan">
+    <ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="inicio.html">CityBike</a></li>
+        <li><a href="inicio.html">Inicio</a></li>
+        <li><a href="#">Dejar bicicleta</a></li>
+    </ul>
+</div>
+
+<div id="opciones">
+    <h2>Servicios disponibles:</h2>
+
+    <select id="servicioSelect">
+        <option value="alta">Alta estación</option>
+        <option value="modificar">Modificar estación</option>
+        <option value="añadir">Añadir bicicleta</option>
+        <option value="darbaja">Dar de baja bicicleta</option>
+        <option value="borrar">Borrar estación</option>
+        <option value="listar">Listar bicicletas</option>
+    </select>
+</div>
+
+<div id="alta" class="servicio">
+    <h2>Alta estación</h2>
+    <button id="botonalta">Alta</button>
+    <p>Introduce la estación:</p>
+    <input type="text" id="inputalta" placeholder="Escribe aquí..." />
+    <p>Introduce el código postal:</p>
+    <input type="text" id="inputubi" placeholder="Escribe aquí..." />
+    <p>Introduce la capacidad:</p>
+    <input type="text" id="inputcapa" placeholder="Escribe aquí..." />
+</div>
+
+<div id="modificar" class="servicio">
+    <h2>Modificar estación</h2>
+    <button id="botonmodif">Modificar</button>
+    <p>Introduce la estación:</p>
+    <input type="text" id="inputmodif" placeholder="Escribe aquí..." />
+    <p>Introduce el nuevo código postal:</p>
+    <input type="text" id="inputubimodif" placeholder="Escribe aquí..." />
+    <p>Introduce la nueva capacidad:</p>
+    <input type="text" id="inputcapamodif" placeholder="Escribe aquí..." />
+</div>
+
+<div id="añadir" class="servicio">
+    <h2>Añadir bicicletas</h2>
+    <button id="botonañad">Añadir</button>
+    <p>Introduce la estación:</p>
+    <input type="text" id="inputestacionañadir" placeholder="Escribe aquí..." />
+    <p>Introduce las bicicletas a añadir:</p>
+    <input type="text" id="inputbicicletasañadir" placeholder="Escribe aquí..." />
+</div>
+
+<div id="darbaja" class="servicio">
+    <h2>Dar de baja bicicletas</h2>
+    <button id="botonelim">Dar de baja</button>
+    <p>Introduce la estación:</p>
+    <input type="text" id="inputestacionbaja" placeholder="Escribe aquí..." />
+    <p>Introduce las bicicletas a dar de baja:</p>
+    <input type="text" id="inputbicicletasbaja" placeholder="Escribe aquí..." />
+</div>
+
+<div id="borrar" class="servicio">
+    <h2>Eliminar estación</h2>
+    <button id="botonelimestacion">Eliminar</button>
+    <p>Introduce la estación:</p>
+    <input type="text" id="inputestacionborrar" placeholder="Escribe aquí..." />
+</div>
+
+<div id="listar" class="servicio">
+    <h2>Listar bicicletas en estación</h2>
+    <button id="botonlistar">Listar</button>
+    <p>Introduce la estación:</p>
+    <input type="text" id="inputestacionlistar" placeholder="Escribe aquí..." />
+    <ul id="resultadoslistar" class="list-group"></ul>
+</div>
+
+<footer>
+    <div><p>CityBike Copyright 2024</p></div>
+    <div><i class="lnr lnr-phone"></i><p>Teléfono Contacto</p></div>
+    <div><i class="lnr lnr-eye"></i><p>Política de privacidad y cookies</p></div>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const exitIcon = document.getElementById('exitIcon');
+        exitIcon.addEventListener('click', function() {
+            const confirmLogout = confirm('¿Quieres cerrar la sesión?');
+            if (confirmLogout) {
+                alert('¡Sesión cerrada exitosamente!');
+                window.location.href = "login.html";
+            } else {
+                console.log('El usuario canceló el cierre de sesión.');
+            }
+        });
+
+        const servicioSelect = document.getElementById('servicioSelect');
+        const servicios = document.querySelectorAll('.servicio');
+        servicioSelect.addEventListener('change', function() {
+            const selectedServicio = servicioSelect.value;
+            servicios.forEach(servicio => {
+                servicio.style.display = servicio.id === selectedServicio ? 'block' : 'none';
+            });
+        });
+
+        // Mostrar el primer servicio por defecto
+        servicioSelect.dispatchEvent(new Event('change'));
+
+        document.getElementById('botonalta').addEventListener('click', function() {
+            alert('Estación dada de alta: ' + document.getElementById('inputalta').value);
+        });
+
+        document.getElementById('botonmodif').addEventListener('click', function() {
+            alert('Estación modificada: ' + document.getElementById('inputmodif').value);
+        });
+
+        document.getElementById('botonañad').addEventListener('click', function() {
+            alert('Bicicletas añadidas en la estación: ' + document.getElementById('inputestacionañadir').value);
+        });
+
+        document.getElementById('botonelim').addEventListener('click', function() {
+            alert('Bicicletas dadas de baja en la estación: ' + document.getElementById('inputestacionbaja').value);
+        });
+
+        document.getElementById('botonelimestacion').addEventListener('click', function() {
+            alert('Estación eliminada: ' + document.getElementById('inputestacionborrar').value);
+        });
+
+        document.getElementById('botonlistar').addEventListener('click', function() {
+            const estacion = document.getElementById('inputestacionlistar').value;
+            const resultados = document.getElementById('resultadoslistar');
+            resultados.innerHTML = `<li class="list-group-item">Bicicletas en ${estacion}: [Datos de ejemplo]</li>`;
+        });
+    });
+</script>
+
+</body>
+</html>

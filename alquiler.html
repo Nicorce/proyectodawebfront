@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Add React in One Minute</title>
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+    <link rel="stylesheet" href="inicio.css">
+</head>
+
+<body>
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id="menuheader">
+        <div id="imagen1">
+            <i class="lnr lnr-menu"></i>
+            <i class="lnr lnr-exit" id="exitIcon"></i>
+            <i class="lnr lnr-user"></i>
+        </div>
+        <div id="menu1">
+            
+        </div>
+    </div>
+</div>
+<div id="migasdepan">
+    <ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="inicio.html">CityBike</a></li>
+        <li><a href="inicio.html">Inicio</a></li>
+        <li><a href="#">Alquiler</a></li>
+    </ul>
+</div>
+
+<div id="opciones">
+    <h2>Servicios disponibles:</h2>
+    
+    <select id="servicioSelect">
+        <option value="estaciones">Ver Estaciones</option>
+        <option value="bicicletas">Ver Bicicletas disponibles</option>
+        <option value="alquilar">Alquilar bicicleta</option>
+    </select>
+</div>
+
+<div id="estaciones" class="servicio">
+    <h2>Ver Estaciones</h2>
+    <div class="container mt-5">
+        <h1>Filtro de Bicicletas</h1>
+        <form id="filterForm">
+            <div class="form-group">
+                <label for="numBikes">Número de bicicletas disponibles</label>
+                <input type="number" class="form-control" id="numBikes" placeholder="Ingrese el número mínimo de bicicletas disponibles">
+            </div>
+            <div class="form-group">
+                <label for="postalCode">Código Postal</label>
+                <input type="text" class="form-control" id="postalCode" placeholder="Ingrese el código postal">
+            </div>
+            <div class="form-group">
+                <label for="partialName">Nombre parcial</label>
+                <input type="text" class="form-control" id="partialName" placeholder="Ingrese el nombre parcial">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="applyFilters()">Aplicar Filtros</button>
+            <button type="button" class="btn btn-secondary" onclick="resetResults()">Resetear Resultados</button>
+        </form>
+        <h2 class="mt-5">Resultados</h2>
+        <ul id="results" class="list-group">
+            
+        </ul>
+    </div>
+    <button id="botonestaciones">Ver</button>
+</div>
+
+<div id="bicicletas" class="servicio">
+    <h2>Ver Bicicletas Disponibles</h2>
+    <button id="botonbicicletas">Ver</button>
+</div>
+
+<div id="alquilar" class="servicio">
+    <h2>Alquilar Bicicleta</h2>
+    <button id="botonalquilar">Reservar</button>
+    <p>Introduce la bicicleta:</p>
+    <input type="text" id="inputbicicleta" placeholder="Escribe aquí..." />
+</div>
+
+<footer>
+    <div><p>CityBike Copyright 2024</p></div>
+    <div><i class="lnr lnr-phone"></i>
+        <p>Teléfono Contacto</p>
+    </div>
+    <div><i class="lnr lnr-eye"></i>
+        <p>Politica de privacidad y cookies</p>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const exitIcon = document.getElementById('exitIcon');
+        const servicioSelect = document.getElementById('servicioSelect');
+        const servicios = document.querySelectorAll('.servicio');
+
+        // Ocultar todas las secciones de servicio al cargar la página
+        servicios.forEach(servicio => servicio.style.display = 'none');
+
+        // Agregar un evento de cambio al select
+        servicioSelect.addEventListener('change', function() {
+            // Ocultar todas las secciones de servicio
+            servicios.forEach(servicio => servicio.style.display = 'none');
+
+            // Mostrar la sección seleccionada
+            const selectedServicio = servicioSelect.value;
+            document.getElementById(selectedServicio).style.display = 'block';
+        });
+
+        // Agregar un evento de clic al icono de salida
+        exitIcon.addEventListener('click', function() {
+            // Mostrar una ventana emergente para confirmar el cierre de sesión
+            const confirmLogout = confirm('¿Quieres cerrar la sesión?');
+
+            // Si el usuario confirma el cierre de sesión, realiza la acción
+            if (confirmLogout) {
+                // Aquí puedes añadir la lógica para cerrar la sesión (por ejemplo, redirigir a la página de inicio de sesión)
+                alert('¡Sesión cerrada exitosamente!');
+                // Simular redirección a la página de inicio de sesión
+                window.location.href = "login.html"; 
+            } else {
+                // Si el usuario cancela, no hacer nada
+                console.log('El usuario canceló el cierre de sesión.');
+            }
+        });
+    });
+
+    // Datos de ejemplo
+    const bikeStations = [
+        { name: 'Estación Central', availableBikes: 10, postalCode: '12345' },
+        { name: 'Estación Norte', availableBikes: 5, postalCode: '23456' },
+        { name: 'Estación Sur', availableBikes: 3, postalCode: '34567' },
+        { name: 'Estación Este', availableBikes: 8, postalCode: '12345' },
+        { name: 'Estación Oeste', availableBikes: 7, postalCode: '45678' }
+    ];
+
+    function applyFilters() {
+        // Obtén los valores de los campos de entrada
+        const numBikes = document.getElementById('numBikes').value;
+        const postalCode = document.getElementById('postalCode').value;
+        const partialName = document.getElementById('partialName').value.toLowerCase();
+
+        // Filtra los datos según los criterios ingresados
+        const filteredStations = bikeStations.filter(station => {
+            return (!numBikes || station.availableBikes >= numBikes) &&
+                   (!postalCode || station.postalCode.includes(postalCode)) &&
+                   (!partialName || station.name.toLowerCase().includes(partialName));
+        });
+
+        // Muestra los resultados filtrados
+        const results = document.getElementById('results');
+        results.innerHTML = '';
+        if (filteredStations.length > 0) {
+            filteredStations.forEach(station => {
+                const li = document.createElement('li');
+                li.className = 'list-group-item';
+                li.textContent = `${station.name} - ${station.availableBikes} bicicletas disponibles - Código Postal: ${station.postalCode}`;
+                results.appendChild(li);
+            });
+        } else {
+            const li = document.createElement('li');
+            li.className = 'list-group-item';
+            li.textContent = 'No se encontraron estaciones que coincidan con los criterios de búsqueda.';
+            results.appendChild(li);
+        }
+    }
+
+    function resetResults() {
+        // Limpia el contenido del elemento con id 'results'
+        document.getElementById('results').innerHTML = '';
+    }
+</script>
+</body>
+</html>

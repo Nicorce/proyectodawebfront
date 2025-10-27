@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Confirmar Reserva - CityBike</title>
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+    <link rel="stylesheet" href="estilos_confirmar_reserva.css">
+</head>
+<body>
+  
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id="menuheader">
+        <div id="imagen1">
+            <i class="lnr lnr-menu"></i>
+            <i class="lnr lnr-exit" id="exitIcon"></i>
+            <i class="lnr lnr-user"></i>
+        </div>
+        <div id="menu1">
+            
+        </div>
+    </div>
+</div>
+<div id="migasdepan">
+    <ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="login.html">CityBike</a></li>
+        <li><a href="inicio_usuario.html">Inicio</a></li>
+        <li><a href="confirmar_reserva.html">Confirmar reserva</a></li>
+    </ul>
+</div>
+
+<div id="contenido">
+    <h1>Confirmar reserva</h1>
+    <table id="reservas-table">
+        <thead>
+            <tr>
+                <th>Bicicleta</th>
+                <th>Creación reserva</th>
+                <th>Caducidad reserva</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="3">Cargando reservas...</td></tr>
+        </tbody>
+    </table>
+    <div class="form-group" id="boton">
+        <button type="button" id="confirmarButton">Confirmar</button>
+    </div>
+</div>
+
+<footer>
+    <div><p>CityBike Copyright 2024</p></div>
+    <div id="footer1">
+        <i class="lnr lnr-phone"></i>
+        <p>Teléfono Contacto</p>
+    </div>
+    <div id="footer2">
+        <i class="lnr lnr-eye"></i>
+        <p>Política de privacidad y cookies</p>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script>
+    function getAuthHeaders() {
+        const token = localStorage.getItem('jwtToken');
+        if (!token) {
+            throw new Error('No hay token de autenticación');
+        }
+        
+        return {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        };
+    }
+
+    function isAuthenticated() {
+        const token = localStorage.getItem('jwtToken');
+        return !!token;
+    }
+
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Obtener el userId desde el almacenamiento local
+        const userId = localStorage.getItem('userId');
+        
+        // Verificar si el userId está disponible
+        if (!userId) {
+            alert('No se ha encontrado el ID de usuario. Por favor, inicia sesión.');
+            window.location.href = 'login.html';  
+            return;
+        }
+
+        const confirmarButton = document.getElementById('confirmarButton');
+        let reservaSeleccionada = null;
+
+        // Cargar las reservas del usuario
+        fetch(`http://localhost:4000/users/${userId}/reservas`, {
+            method: 'GET',
+            headers: getAuthHeaders()
+        })
+        .then(response => response.json())
+        .then(async reservas => {
+            console.log("Reservas recibidas:", reservas);
+            const tbody = document.querySelector('#reservas-table tbody');
+            const ahora = new Date(); // Fecha actual
+            
+            // Filtrar reservas no caducadas
+            const reservasActivas = reservas.filter(reserva => {
+                return new Date(reserva.horaCaducidad) > ahora;
+            });
+
+            if (reservasActivas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3">No tienes reservas activas</td></tr>';
+                return;
+            }
+
+            // Limpiar el tbody
+            tbody.innerHTML = '';
+
+            // Cambiar forEach por for...of para poder usar await
+            for (const reserva of reservasActivas) {
+                try {
+                    // Hacer la petición y esperar la respuesta
+                    const response = await fetch(`http://localhost:4000/bike/bikes/${reserva.bicicleta}`, {
+                        method: 'GET',
+                        headers: getAuthHeaders()
+                    });
+                    
+                    const bici = await response.json();
+                    
+                    const tr = document.createElement('tr');
+                    tr.setAttribute('data-id', reserva._id);
+                    tr.innerHTML = `
+                        <td>${bici.modelo}</td>
+                        <td>${new Date(reserva.horaInicio).toLocaleString()}</td>
+                        <td>${new Date(reserva.horaCaducidad).toLocaleString()}</td>
+                    `;
+                    tr.addEventListener('click', () => seleccionarFila(tr, reserva._id));
+                    tbody.appendChild(tr);
+                } catch (error) {
+                    console.error('Error al obtener bicicleta:', error);
+                    // Mostrar ID como fallback
+                    const tr = document.createElement('tr');
+                    tr.setAttribute('data-id', reserva._id);
+                    tr.innerHTML = `
+                        <td>ID: ${reserva.bicicleta}</td>
+                        <td>${new Date(reserva.horaInicio).toLocaleString()}</td>
+                        <td>${new Date(reserva.horaCaducidad).toLocaleString()}</td>
+                    `;
+                    tr.addEventListener('click', () => seleccionarFila(tr, reserva._id));
+                    tbody.appendChild(tr);
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error al cargar las reservas:', error);
+            const tbody = document.querySelector('#reservas-table tbody');
+            tbody.innerHTML = '<tr><td colspan="3">Error al cargar reservas</td></tr>';
+        });
+
+        function seleccionarFila(fila, reservaId) {
+            // Desmarcar cualquier fila seleccionada
+            const filas = document.querySelectorAll("#reservas-table tbody tr");
+            filas.forEach(f => f.classList.remove("selected"));
+            
+            // Marcar la fila seleccionada
+            fila.classList.add("selected");
+            reservaSeleccionada = reservaId;
+        }
+
+        // Confirmar la reserva
+        confirmarButton.addEventListener('click', function() {
+            if (!reservaSeleccionada) {
+                alert('Por favor selecciona una reserva primero.');
+                return;
+            }
+
+            const confirmacion = confirm('¿Estás seguro de que quieres confirmar esta reserva como alquiler?');
+            if (confirmacion) {
+                if (!isAuthenticated()) {
+                    alert("Debes iniciar sesión para realizar esta acción.");
+                    return;
+                }
+                
+                fetch(`http://localhost:4000/users/${userId}/confirmar-reserva/${reservaSeleccionada}`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Error en la respuesta del servidor');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    alert('Reserva confirmada como alquiler');
+                    // Eliminar la fila de la tabla
+                    const filaEliminada = document.querySelector(`tr[data-id="${reservaSeleccionada}"]`);
+                    if (filaEliminada) {
+                        filaEliminada.remove();
+                    }
+                    
+                    // Verificar si quedan reservas
+                    const filasRestantes = document.querySelectorAll('#reservas-table tbody tr');
+                    if (filasRestantes.length === 0) {
+                        const tbody = document.querySelector('#reservas-table tbody');
+                        tbody.innerHTML = '<tr><td colspan="3">No tienes reservas activas</td></tr>';
+                    }
+                    
+                    reservaSeleccionada = null;
+                })
+                .catch(error => {
+                    console.error('Error al confirmar la reserva:', error);
+                    alert('Hubo un error al confirmar la reserva.');
+                });
+            }
+        });
+
+        // Cerrar sesión
+        const exitIcon = document.getElementById('exitIcon');
+        exitIcon.addEventListener('click', function() {
+            const confirmLogout = confirm('¿Quieres cerrar la sesión?');
+            if (confirmLogout) {
+                alert('¡Sesión cerrada exitosamente!');
+                localStorage.removeItem('userId');
+                localStorage.removeItem('jwtToken');
+                window.location.href = "login.html";
+            }
+        });
+    });
+</script>
+</body>
+</html>

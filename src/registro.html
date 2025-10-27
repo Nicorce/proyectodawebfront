@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión - CityBike</title>
+    <!-- Enlace a CSS de Bootstrap -->
+    <link rel="stylesheet" href="estilos_registro.css">
+    <style>
+        body {
+            background-image: url('fondoRegistro.png');
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="form-container">
+        <form>
+            <h2>Registro</h2>
+            <label for="name" class="form-label">Nombre Completo</label>
+            <input type="text" class="form-control" id="name" required>
+  
+            <label for="username" class="form-label">Usuario</label>
+            <input type="text" class="form-control" id="username" required>
+    
+            <label for="password" class="form-label">Contraseña</label>
+            <input type="password" class="form-control" id="password" required>
+            
+            <label for="correo" class="form-label">Correo</label>
+            <input type="email" class="form-control" id="correo" required>
+
+            <label for="telefono" class="form-label">Telefono</label>
+            <input type="text" class="form-control" id="telefono" pattern="\d{9}" required>
+
+            <label for="direccion" class="form-label">Direccion</label>
+            <input type="text" class="form-control" id="direccion" required>
+
+            <label for="role" class="form-label">Eres</label>
+            <select class="form-select" id="role" required>
+                <option value="user">Usuario</option>
+                <option value="manager">Gestor</option>
+            </select>
+
+            <button type="button" class="btn btn-primary w-100" onclick="window.location.href='login.html'">Iniciar Sesión</button>
+        </form>
+    </div>
+ 
+</body>
+</html>

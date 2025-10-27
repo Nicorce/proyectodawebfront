@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Devolver Bicicleta - CityBike</title>
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+    <link rel="stylesheet" href="estilos_devolver_bicicleta.css">
+
+</head>
+<body>
+  
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id="menuheader">
+        <div id="imagen1">
+            <i class="lnr lnr-menu"></i>
+            <i class="lnr lnr-exit" id="exitIcon"></i>
+            <i class="lnr lnr-user"></i>
+        </div>
+        <div id="menu1">    
+        </div>
+    </div>
+</div>
+<div id="migasdepan">
+    <ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="login.html">CityBike</a></li>
+        <li><a href="inicio_usuario.html">Inicio</a></li>
+        <li><a href="devolver_bicicleta.html">Devolver bicicleta</a></li>
+    </ul>
+</div>
+
+<div id="contenido">
+    <h1>Espacios con huecos disponibles para devolver bicicleta</h1>
+    <h2>Seleccione el espacio donde quiera devolver la bicicleta</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Espacio</th>
+                <th>Código Postal</th>
+                <th>Capacidad</th>
+            </tr>
+        </thead>
+        <tbody>
+
+        </tbody>
+    </table>
+    <h1>Alquileres activos</h1>
+<h2>Seleccione un alquiler que desea devolver</h2>
+<table id="alquileres-table">
+    <thead>
+        <tr>
+            <th>Bicicleta</th>
+            <th>Inicio</th>
+        </tr>
+    </thead>
+    <tbody>
+       
+    </tbody>
+</table>
+    <div class="form-group" id="boton">
+        <button type="submit">Devolver</button>
+    </div>
+    <div id="mensaje">Bicicleta devuelta correctamente</div>
+</div>
+
+<footer>
+    <div><p>CityBike Copyright 2024</p></div>
+    <div id="footer1">
+        <i class="lnr lnr-phone"></i>
+        <p>Teléfono Contacto</p>
+    </div>
+    <div id="footer2">
+        <i class="lnr lnr-eye"></i>
+        <p>Política de privacidad y cookies</p>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script>
+function getAuthHeaders() {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+        throw new Error('No hay token de autenticación');
+    }
+    
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+}
+
+function isAuthenticated() {
+    const token = localStorage.getItem('jwtToken');
+    return !!token;
+}
+
+document.addEventListener('DOMContentLoaded', async function () {
+    const userId = localStorage.getItem('userId');
+    if (!userId) {
+        alert("No estás logueado");
+        window.location.href = "login.html";
+        return;
+    }
+
+    const exitIcon = document.getElementById('exitIcon');
+    exitIcon.addEventListener('click', () => {
+        if (confirm('¿Cerrar sesión?')) {
+            localStorage.removeItem('userId');
+            window.location.href = "login.html";
+        }
+    });
+
+    const espaciosTable = document.querySelector("tbody");
+    const alquileresTable = document.querySelector("#alquileres-table tbody");
+
+    let espacioSeleccionado = null;
+    let alquilerSeleccionado = null;
+
+    // Cargar espacios disponibles
+    const espacios = await fetch("http://localhost:4000/station/stations/disponibles").then(res => res.json());
+    espacios.forEach(espacio => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${espacio.nombre}</td>
+            <td>${espacio.codigoPostal}</td>
+            <td>${espacio.capacidad - espacio.listaBicicletas.length}</td>
+        `;
+        tr.addEventListener("click", () => {
+            document.querySelectorAll("table tbody tr").forEach(row => row.classList.remove("selected"));
+            tr.classList.add("selected");
+            espacioSeleccionado = espacio;
+        });
+        espaciosTable.appendChild(tr);
+    });
+
+    // Cargar alquileres activos fetch(`http://localhost:4000/users/${userId}/reservas`)
+ // Cargar alquileres activos
+ const alquileres = await fetch(`http://localhost:4000/users/${userId}/alquileres/activos`, {
+        method: 'GET',
+        headers: getAuthHeaders()
+    }).then(res => res.json());
+
+    // Función para obtener el modelo de la bicicleta
+    async function obtenerModeloBicicleta(bikeId) {
+        try {
+            const response = await fetch(`http://localhost:4000/bike/bikes/${bikeId}`, {
+                headers: getAuthHeaders()
+            });
+            
+            if (!response.ok) {
+                return "Bicicleta no disponible";
+            }
+            
+            const bikeData = await response.json();
+            return bikeData.modelo || "Sin modelo";
+        } catch (error) {
+            console.error('Error al obtener bicicleta:', error);
+            return "Error al cargar";
+        }
+    }
+
+    // Procesar cada alquiler
+    for (const alquiler of alquileres) {
+        const modeloBicicleta = await obtenerModeloBicicleta(alquiler.bicicleta);
+        
+        const tr = document.createElement("tr");
+        tr.setAttribute('data-alquiler-id', alquiler._id); 
+        tr.innerHTML = `
+            <td>${modeloBicicleta}</td>
+            <td>${new Date(alquiler.horaInicio).toLocaleString()}</td>
+        `;
+        
+        tr.addEventListener("click", () => {
+            document.querySelectorAll("#alquileres-table tbody tr").forEach(row => row.classList.remove("selected"));
+            tr.classList.add("selected");
+            alquilerSeleccionado = {
+                alquilerId: alquiler._id, 
+                bikeId: alquiler.bicicleta // Mantenemos el ID para la operación de devolución
+            };
+        });
+        
+        alquileresTable.appendChild(tr);
+    }
+
+    // Botón de devolver
+    const devolverButton = document.querySelector("#boton button");
+    const mensajeDiv = document.getElementById("mensaje");
+
+    devolverButton.addEventListener("click", async function () {
+    if (!espacioSeleccionado || !alquilerSeleccionado) {
+        alert("Debes seleccionar un espacio y un alquiler");
+        return;
+    }
+
+    try {
+        const res = await fetch(`http://localhost:4000/station/stations/${espacioSeleccionado._id}/devolver`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+                bikeId: alquilerSeleccionado.bikeId,
+                alquilerId: alquilerSeleccionado.alquilerId 
+            })
+        });
+
+            if (!res.ok) throw new Error("Error en la devolución");
+
+            mensajeDiv.style.display = "block";
+            setTimeout(() => mensajeDiv.style.display = "none", 3000);
+        } catch (error) {
+            console.error(error);
+            alert("Hubo un error al devolver la bicicleta");
+        }
+    });
+});
+</script>
+</body>
+</html>

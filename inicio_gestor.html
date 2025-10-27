@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Add React in One Minute</title>
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+    <link rel="stylesheet" href="estilos_gestor.css">
+</head>
+<body>
+  
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id=menuheader>
+    <div id="imagen1">
+        <i class="lnr lnr-menu"></i>
+        <i class="lnr lnr-exit"id="exitIcon"></i>
+        <i class="lnr lnr-user"></i>
+    </div>
+    <div id="menu1">
+    </div>
+    </div>
+</div>
+<div id="migasdepan">
+    <ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="login.html">CityBike</a></li>
+        <li><a href="inicio_gestor.html">Inicio</a></li>
+    </ul>
+</div>
+
+<div id="opciones">
+    <h2>Servicios disponibles:</h2>
+</div>
+
+<div id=contenido>
+	<div id=alta_espacio>
+    <p>Dar de alta espacio:</p>
+    <div class="alta_espacio_button_container" data-commentid="1"></div>
+	</div>
+	<div id=modificar_espacio>
+    <p>Modificar espacio:</p>
+    <div class="modificar_espacio_button_container" data-commentid="1"></div>
+	</div>
+	<div id=baja_espacio>
+    <p>Dar de baja espacio:</p>
+    <div class="borrar_espacio_button_container" data-commentid="1"></div>
+	</div>
+	<div id=alta_bicicleta>
+    <p>Alta de bicicleta:</p>
+    <div class="alta_bicicleta_button_container" data-commentid="1"></div>
+	</div>
+	<div id=baja_bicicleta>
+    <p>Baja de bicicleta:</p>
+    <div class="baja_bicicleta_button_container" data-commentid="1"></div>
+	</div>
+    
+</div>
+
+<footer>
+	<div><p>CityBike Copyright 2024</p></div>
+    
+    <div id=footer1>    <i class="lnr lnr-phone"></i>
+    <p>Teléfono Contacto</p></div>
+
+    <div id=footer2>    <i class="lnr lnr-eye"></i>
+    <p>Politica de privacidad y cookies</p></div>
+
+</footer>
+
+<!-- Load React. -->
+<!-- Nota: cuando despliegues, reemplaza "development.js" con "production.min.js". -->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+<!-- Importa y renderiza el componente AlquilerButton -->
+
+<script src="Alquiler_button.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const exitIcon = document.getElementById('exitIcon');
+
+        // Agregar un evento de clic al icono de salida
+        exitIcon.addEventListener('click', function() {
+            // Mostrar una ventana emergente para confirmar el cierre de sesión
+            const confirmLogout = confirm('¿Quieres cerrar la sesión?');
+
+            // Si el usuario confirma el cierre de sesión, realiza la acción
+            if (confirmLogout) {
+                // Aquí puedes añadir la lógica para cerrar la sesión 
+                alert('¡Sesión cerrada exitosamente!');
+                // Simular redirección a la página de inicio de sesión
+                window.location.href = "login.html"; 
+            } else {
+                // Si el usuario cancela, no hacer nada
+                console.log('El usuario canceló el cierre de sesión.');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

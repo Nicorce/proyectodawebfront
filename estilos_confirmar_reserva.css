@@ -1,0 +1,241 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-image: url('fondoinicio.jpeg');
+    background-size: cover;
+    display: flex;
+    flex-direction: column; /* Organiza elementos en columna */
+    justify-content: space-between; /* Distribuye el contenido */
+    min-height: 100vh; /* Altura mínima del viewport */
+    margin: 0;
+}
+table {
+    width: 80%;
+    border-collapse: collapse;
+    background-color: white;
+    margin-bottom:20px;	
+}
+#boton{
+	display: flex;
+    flex-direction: column;
+}
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+tr:hover {
+    background-color: #d3f8d3;
+    cursor: pointer;
+}
+
+tr.selected {
+    background-color: #90ee90;
+    font-weight: bold;
+}
+#fecha-alta{
+	width: 100%;
+}
+
+#boton{
+	display: flex;
+    flex-direction: column;
+}
+
+#nombre{
+	width: 100%;
+}
+
+#codigo-postal{
+	width: 100%;
+}
+#capacidad{
+	width: 100%;
+}
+
+#reserva{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#contenido{
+	    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+footer {
+    display: flex;
+    flex-direction: row;
+    min-width: 100%;
+    background-color: white;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto; /* Empuja el footer hacia el final */
+}
+
+footer p, footer i {
+    color: black;
+}
+
+h1, h2 {
+    text-align: center;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+#header {
+    display: flex;
+    flex-direction: row;
+    min-width: 100%;
+    background-color: white;
+    justify-content: space-between;
+	align-items: center;
+}
+
+.breadcrumbs {
+    list-style: none;
+    display: flex;
+    gap: 5px;
+    padding: 0;
+    margin: 10px 0;
+}
+
+.breadcrumbs li {
+    font-size: 14px;
+}
+
+.breadcrumbs li a {
+    text-decoration: none;
+    color: #007bff;
+}
+
+.breadcrumbs li a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumbs li:not(:last-child)::after {
+    content: " / ";
+    color: #6c757d;
+}
+
+header {
+    margin-top: 20px; 
+    text-align: center;
+}
+
+form {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    width: 400px;
+    box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.2);
+    border-radius: 15px;
+    background-color: #fafafa;
+
+    margin-bottom: 50px;
+}
+
+h1, h2 {
+    text-align: center;
+    text-transform: uppercase;
+    margin-bottom: 15px; 
+}
+
+h1 {
+    font-size: 40px;
+
+    color: white;
+}
+
+h2 {
+    font-size: 30px;
+    color: white;
+}
+
+label {
+    font-size: 17px;
+    color: #575757;
+    margin-bottom: 10px;
+}
+
+#header p {
+	color: black;
+}
+#header i {
+	color: black;
+}
+
+p{
+    text-align: center;
+    font-size: 17px;
+    color: white;
+    margin-bottom: 10px;
+
+}
+
+select, input, button {
+    padding: 17px 15px;
+    border: 1px solid #ccc;
+    border-radius: 25px;
+    margin-bottom: 10px; 
+    background-color: #fafafc;
+    outline: none;
+    color: black;
+    font-size: 16px;
+}
+
+button {
+    background-color: gray;
+    color: white;
+    cursor: pointer;
+
+}
+
+
+#boton1 {
+    margin-bottom:30px;
+
+}
+body{
+	flex-direction: column;
+}
+
+button:hover {
+    background-color: #605a5a;
+}
+
+@media (max-width: 991px) {
+    
+    form {
+        width: 300px;
+    }
+}
+i {
+color: white;
+}
+a{
+color: white;
+}
+#footer1{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+#footer2{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+

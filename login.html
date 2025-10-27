@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión - CityBike</title>
+    <!-- Enlace a CSS de Bootstrap -->
+    <link rel="stylesheet" href="estilos_login.css">
+    <style>
+        body {
+            background-image: url("fondoLogin.png");
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <h1>CityBike</h1>
+    </header>
+    
+    <form id="loginForm" onsubmit="return validateAndLogin(event)">
+        <h2>Iniciar Sesión</h2>
+        
+        <label for="username" class="form-label">Usuario</label>
+        <input type="text" class="form-control" id="username" required>
+
+        <label for="password" class="form-label">Contraseña</label>
+        <input type="password" class="form-control" id="password" required>
+
+        <select class="form-control" id="rol" required>
+            <option value="" disabled selected>Seleccione un rol</option>
+            <option value="usuario">Usuario</option>
+            <option value="gestor">Gestor</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
+        <p>¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a></p>
+    </form>
+
+    <div id="mensajeLogin"></div>
+
+<script>
+async function validateAndLogin(event) {
+        event.preventDefault();
+        
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const selectedRol = document.getElementById('rol').value;
+        const mensajeDiv = document.getElementById('mensajeLogin');
+        
+        // Validar campos
+        if (!username || !password || !selectedRol) {
+            mensajeDiv.textContent = "Por favor, complete todos los campos.";
+            mensajeDiv.className = "error-message";
+            return;
+        }
+
+        try {
+            // Enviar la solicitud de login al servidor
+            const response = await fetch('http://localhost:4000/auth/login-usuario', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    usuario: username, 
+                    contrasena: password,
+                    rol: selectedRol 
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                mensajeDiv.textContent = "¡Sesión iniciada correctamente!";
+                mensajeDiv.className = "success-message";
+
+                // Guardar el token y datos del usuario en localStorage
+                localStorage.setItem('jwtToken', data.token);
+                localStorage.setItem('userId', data.userId);
+                localStorage.setItem('userRol', data.rol);
+
+                // Redirigir según el rol REAL del usuario
+                if (data.rol === "gestor") {
+                    window.location.href = 'inicio_gestor.html';
+                } else {
+                    window.location.href = 'inicio_usuario.html';
+                }
+            } else {
+                mensajeDiv.textContent = data.error || "Error al iniciar sesión";
+                mensajeDiv.className = "error-message";
+            }
+        } catch (error) {
+            mensajeDiv.textContent = "Error de conexión con el servidor";
+            mensajeDiv.className = "error-message";
+            console.error(error);
+        }
+    }
+</script>
+</body>
+</html>
+

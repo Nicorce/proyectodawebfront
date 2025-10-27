@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Add React in One Minute</title>
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+    <link rel="stylesheet" href="estilos_usuario.css">
+</head>
+<body>
+  
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id=menuheader>
+    <div id="imagen1">
+        <i class="lnr lnr-menu"></i>
+        <i class="lnr lnr-exit"id="exitIcon"></i>
+        <i class="lnr lnr-user"></i>
+    </div>
+    <div id="menu1">
+    
+    </div>
+    </div>
+</div>
+<div id="migasdepan">
+    <ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="login.html">CityBike</a></li>
+        <li><a href="inicio_usuario.html">Inicio</a></li>
+    </ul>
+</div>
+
+<div id="opciones">
+    <h2>Servicios disponibles:</h2>
+</div>
+
+<div id=contenido>
+	<div id=consultar_estaciones>
+    <p>Consultar estaciones para reservar o alquilar:</p>
+    <div class="consultar_estaciones_button_container" data-commentid="1"></div>
+	</div>
+	<div id=confirmar_reserva>
+    <p>Confirmar reserva:</p>
+    <div class="confirmar_reserva_button_container" data-commentid="1"></div>
+	</div>
+	<div id=ver_alquileres>
+    <p>Ver alquileres activos o pasado:</p>
+    <div class="ver_alquileres_button_container" data-commentid="1"></div>
+	</div>
+	<div id=devolver_bicicleta>
+    <p>Devolver bicicleta:</p>
+    <div class="devolver_bicicleta_button_container" data-commentid="1"></div>
+	</div>
+
+    
+</div>
+
+<footer>
+	<div><p>CityBike Copyright 2024</p></div>
+    
+    <div id=footer1>    <i class="lnr lnr-phone"></i>
+    <p>Teléfono Contacto</p></div>
+
+    <div id=footer2>    <i class="lnr lnr-eye"></i>
+    <p>Politica de privacidad y cookies</p></div>
+
+</footer>
+
+<!-- Load React. -->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+<script src="Alquiler_button.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const exitIcon = document.getElementById('exitIcon');
+
+        // Agregar un evento de clic al icono de salida
+        exitIcon.addEventListener('click', function() {
+            // Mostrar una ventana emergente para confirmar el cierre de sesión
+            const confirmLogout = confirm('¿Quieres cerrar la sesión?');
+
+            // Si el usuario confirma el cierre de sesión, realiza la acción
+            if (confirmLogout) {
+                // Aquí puedes añadir la lógica para cerrar la sesión (por ejemplo, redirigir a la página de inicio de sesión)
+                alert('¡Sesión cerrada exitosamente!');
+                // Simular redirección a la página de inicio de sesión
+                window.location.href = "login.html"; 
+            } else {
+                // Si el usuario cancela, no hacer nada
+                console.log('El usuario canceló el cierre de sesión.');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

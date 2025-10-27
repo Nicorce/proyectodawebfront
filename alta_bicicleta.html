@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Alta Bicicleta</title>
+  <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+  <link rel="stylesheet" href="estilos_alta_bicicleta.css">
+</head>
+<body>
+<div id="header">
+  <div id="titulo1"><p>CityBike</p></div>
+  <div id="menuheader">
+    <div id="imagen1">
+      <i class="lnr lnr-menu"></i>
+      <i class="lnr lnr-exit" id="exitIcon"></i>
+      <i class="lnr lnr-user"></i>
+    </div>
+    <div id="menu1"></div>
+  </div>
+</div>
+
+<div id="migasdepan">
+  <ul class="breadcrumbs">
+    <li><a href="login.html">CityBike</a></li>
+    <li><a href="inicio_gestor.html">Inicio</a></li>
+    <li><a href="alta_bicicleta.html">Alta bicicleta</a></li>
+  </ul>
+</div>
+
+<div id="contenido">
+  <h1>Añadir bicicleta a espacio</h1>
+  <h2>Selecciona el espacio al que deseas añadir la bicicleta</h2>
+  <table id="tablaEspacios">
+    <thead>
+      <tr>
+        <th>Espacio</th>
+        <th>Código Postal</th>
+        <th>Capacidad máxima</th>
+        <th>Ocupación actual</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="form-container">
+    <form id="formBicicleta">
+      <div class="form-group">
+        <label for="nombre">Modelo:</label>
+        <input type="text" id="nombre" name="nombre" required>
+      </div>
+      <div class="form-group" id="boton">
+        <button type="submit">Añadir bicicleta</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer>
+  <div><p>CityBike Copyright 2024</p></div>
+  <div id="footer1"><i class="lnr lnr-phone"></i><p>Teléfono Contacto</p></div>
+  <div id="footer2"><i class="lnr lnr-eye"></i><p>Política de privacidad y cookies</p></div>
+</footer>
+
+<script>
+function getAuthHeaders() {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+        throw new Error('No hay token de autenticación');
+    }
+    
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+}
+
+function isGestor() {
+    const userRol = localStorage.getItem('userRol');
+    return userRol === 'gestor';
+}
+
+// Función para verificar si está autenticado
+function isAuthenticated() {
+    const token = localStorage.getItem('jwtToken');
+    return !!token;
+}
+
+let filaSeleccionada = null;
+let estaciones = [];
+
+// Obtener estaciones desde el backend
+async function cargarEstaciones() {
+  try {
+    const res = await fetch('http://localhost:4000/station/stations');
+    estaciones = await res.json();
+
+    const tbody = document.querySelector("#tablaEspacios tbody");
+    tbody.innerHTML = "";
+
+    estaciones.forEach(est => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${est.nombre}</td>
+        <td>${est.codigoPostal}</td>
+        <td>${est.capacidad}</td>
+        <td>${est.listaBicicletas.length}</td>
+      `;
+      row.addEventListener("click", () => seleccionarFila(row, est._id));
+      tbody.appendChild(row);
+    });
+  } catch (error) {
+    console.error("Error al obtener estaciones:", error);
+    alert("No se pudieron cargar las estaciones.");
+  }
+}
+
+function seleccionarFila(fila, estacionId) {
+  document.querySelectorAll('tbody tr').forEach(tr => tr.classList.remove('selected'));
+  fila.classList.add('selected');
+  filaSeleccionada = estacionId;
+}
+
+// Enviar bicicleta al backend
+document.getElementById("formBicicleta").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const modelo = document.getElementById("nombre").value.trim();
+  if (!modelo) return alert("Introduce un modelo.");
+  if (!filaSeleccionada) return alert("Selecciona un espacio.");
+
+  try {
+    if (!isAuthenticated()) {
+        mensajeDiv.textContent = "Debes iniciar sesión para realizar esta acción.";
+        mensajeDiv.className = "error-message";
+        return;
+    }
+
+    // Verificar rol de gestor
+    if (!isGestor()) {
+        mensajeDiv.textContent = "No tienes permisos para crear estaciones. Se requiere rol de gestor.";
+        mensajeDiv.className = "error-message";
+        return;
+    }
+    const res = await fetch("http://localhost:4000/bike/bikes", {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ modelo, estacionId: filaSeleccionada }),
+    });
+
+    const text = await res.text();
+    console.log("Respuesta del servidor:", text);
+
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (jsonError) {
+      throw new Error("La respuesta no es JSON válido:\n" + text);
+    }
+
+    if (!res.ok) {
+      throw new Error(data.error || "Error al añadir bicicleta");
+    }
+
+    alert("¡Bicicleta añadida correctamente!");
+    location.reload();
+  } catch (error) {
+    console.error(error);
+    alert("Error al añadir bicicleta: " + error.message);
+  }
+});
+
+
+document.getElementById("exitIcon").addEventListener("click", () => {
+  if (confirm("¿Quieres cerrar la sesión?")) {
+    alert("¡Sesión cerrada exitosamente!");
+    window.location.href = "login.html";
+  }
+});
+
+document.addEventListener("DOMContentLoaded", cargarEstaciones);
+</script>
+
+</body>
+</html>

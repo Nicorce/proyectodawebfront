@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alta Estación - CityBike</title>
+    <!-- Enlace a CSS de Bootstrap -->
+    <link rel="stylesheet" href="estilos_alta_espacio.css">
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+</head>
+
+<body id="alta">
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id=menuheader>
+    <div id="imagen1">
+        <i class="lnr lnr-menu"></i>
+        <i class="lnr lnr-exit"id="exitIcon"></i>
+        <i class="lnr lnr-user"></i>
+    </div>
+    <div id="menu1">
+       
+    </div>
+    </div>
+</div>
+<div id="migasdepan">
+    <ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="login.html">CityBike</a></li>
+        <li><a href="inicio_gestor.html">Inicio</a></li>
+        <li><a href="alta_espacio.html">Alta espacio</a></li>
+    </ul>
+</div>
+    <div class="form-container">
+        <form id="altaEstacionForm" onsubmit="return validarEstacionFormulario(event)">
+            <h2>Alta Estación</h2>
+
+            <label for="nombre" class="form-label">Nombre de la Estación</label>
+            <input type="text" class="form-control" id="nombre" required>
+
+            <label for="fecha-alta" class="form-label">Fecha de Alta</label>
+            <input type="date" class="form-control" id="fecha-alta" required>
+
+            <label for="codigo-postal" class="form-label">Código Postal</label>
+            <input type="text" class="form-control" id="codigo-postal" required>
+
+            <label for="capacidad" class="form-label">Capacidad</label>
+            <input type="number" class="form-control" id="capacidad" required>
+
+
+            <button type="submit" class="btn btn-primary w-100">Dar de Alta</button>
+
+            <div id="mensajeExito"></div>
+        </form>
+        <footer>
+	<div><p>CityBike Copyright 2024</p></div>
+    
+    <div id=footer1>    <i class="lnr lnr-phone"></i>
+    <p>Teléfono Contacto</p></div>
+
+    <div id=footer2>    <i class="lnr lnr-eye"></i>
+    <p>Politica de privacidad y cookies</p></div>
+
+</footer>
+        
+    </div>
+
+<script>
+    // Función para obtener headers con autenticación
+function getAuthHeaders() {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+        throw new Error('No hay token de autenticación');
+    }
+    
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+}
+
+// Función para verificar si el usuario es gestor
+function isGestor() {
+    const userRol = localStorage.getItem('userRol');
+    return userRol === 'gestor';
+}
+
+// Función para verificar si está autenticado
+function isAuthenticated() {
+    const token = localStorage.getItem('jwtToken');
+    return !!token;
+}
+document.addEventListener('DOMContentLoaded', function() {
+    const exitIcon = document.getElementById('exitIcon');
+
+    // Agregar un evento de clic al icono de salida
+    exitIcon.addEventListener('click', function() {
+        // Mostrar una ventana emergente para confirmar el cierre de sesión
+        const confirmLogout = confirm('¿Quieres cerrar la sesión?');
+
+        // Si el usuario confirma el cierre de sesión, realiza la acción
+        if (confirmLogout) {
+            // Aquí puedes añadir la lógica para cerrar la sesión (por ejemplo, redirigir a la página de inicio de sesión)
+            alert('¡Sesión cerrada exitosamente!');
+            // Simular redirección a la página de inicio de sesión
+            window.location.href = "login.html"; 
+        } else {
+            // Si el usuario cancela, no hacer nada
+            console.log('El usuario canceló el cierre de sesión.');
+        }
+    });
+});
+
+async function validarEstacionFormulario(event) {
+    event.preventDefault(); // Evitar recarga de página al enviar el formulario
+
+    console.log("Formulario enviado");
+
+    // Obtener valores de los campos y aplicar trim para limpiar espacios innecesarios
+    const nombre = document.getElementById('nombre').value.trim();
+    const fechaAlta = document.getElementById('fecha-alta').value;
+    
+    const codigoPostal = document.getElementById('codigo-postal').value.trim();
+    const capacidad = parseInt(document.getElementById('capacidad').value);
+
+    const mensajeDiv = document.getElementById('mensajeExito');
+
+    // Validar campos
+    if (!nombre || !fechaAlta || !codigoPostal || !capacidad) {
+        mensajeDiv.textContent = "Por favor, complete todos los campos.";
+        mensajeDiv.className = "error-message";
+        return;
+    }
+
+    // Mostrar datos que se enviarán
+    console.log({
+        nombre,
+        fecha_alta: fechaAlta,
+        codigoPostal,
+        capacidad
+    });
+
+    try {
+        // Usar fetch para hacer la solicitud POST al backend
+           // Verificar autenticación
+    if (!isAuthenticated()) {
+        mensajeDiv.textContent = "Debes iniciar sesión para realizar esta acción.";
+        mensajeDiv.className = "error-message";
+        return;
+    }
+
+    // Verificar rol de gestor
+    if (!isGestor()) {
+        mensajeDiv.textContent = "No tienes permisos para crear estaciones. Se requiere rol de gestor.";
+        mensajeDiv.className = "error-message";
+        return;
+    }
+
+    // Hacer la solicitud POST al backend con autenticación
+    const response = await fetch('http://localhost:4000/station/stations', {
+        method: 'POST',
+        headers: getAuthHeaders(), 
+        body: JSON.stringify({
+            nombre: nombre,
+            fechaAlta: new Date(fechaAlta).toISOString(), // Convertir a formato ISO
+            codigoPostal: codigoPostal,
+            capacidad: capacidad
+        })
+    });
+
+
+        const data = await response.json();
+
+        if (response.ok) {
+            mensajeDiv.textContent = `¡Estación "${nombre}" creada correctamente!`;
+            mensajeDiv.className = "success-message";
+        } else {
+            mensajeDiv.textContent = data.error || "Error al registrar la estación.";
+            mensajeDiv.className = "error-message";
+        }
+    } catch (error) {
+        mensajeDiv.textContent = "Error de conexión con el servidor.";
+        mensajeDiv.className = "error-message";
+        console.error(error);
+    }
+}
+</script>
+
+</body>
+</html>

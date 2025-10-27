@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Añadir bicicleta a espacio</title>
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+    <link rel="stylesheet" href="estilos_baja_bicicleta.css">
+</head>
+<body>
+  
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id="menuheader">
+        <div id="imagen1">
+            <i class="lnr lnr-menu"></i>
+            <i class="lnr lnr-exit" id="exitIcon"></i>
+            <i class="lnr lnr-user"></i>
+        </div>
+        <div id="menu1">
+            
+        </div>
+    </div>
+</div>
+
+<div id="migasdepan">
+    <ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="login.html">CityBike</a></li>
+        <li><a href="inicio_gestor.html">Inicio</a></li>
+        <li><a href="baja_bicicleta.html">Baja bicicleta</a></li>
+    </ul>
+</div>
+
+<div id="contenido">
+    <h1>Añadir bicicleta a espacio</h1>
+    <h2>Selecciona el espacio a añadir la bicicleta</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Espacio</th>
+                <th>Código Postal</th>
+                <th>Capacidad máxima</th>
+                <th>Espacio libre</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr onclick="seleccionarFila(this)">
+                <td>Espacio1</td>
+                <td>30001</td>
+                <td>100</td>
+                <td>97</td>
+            </tr>
+            <tr onclick="seleccionarFila(this)">
+                <td>Espacio2</td>
+                <td>30002</td>
+                <td>3</td>
+                <td>0</td>
+            </tr>
+            <tr onclick="seleccionarFila(this)">
+                <td>Espacio3</td>
+                <td>30003</td>
+                <td>7</td>
+                <td>4</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="form-group" id="boton">
+        <button type="submit">Ver bicicletas del espacio</button>
+    </div>
+</div>
+
+<footer>
+    <div><p>CityBike Copyright 2024</p></div>
+    
+    <div id="footer1">    
+        <i class="lnr lnr-phone"></i>
+        <p>Teléfono Contacto</p>
+    </div>
+
+    <div id="footer2">    
+        <i class="lnr lnr-eye"></i>
+        <p>Política de privacidad y cookies</p>
+    </div>
+</footer>
+
+<!-- Cargar React. -->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+<!-- Importa y renderiza el componente AlquilerButton -->
+<script src="Alquiler_button.js"></script>
+
+<script>
+    function getAuthHeaders() {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+        throw new Error('No hay token de autenticación');
+    }
+    
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+}
+
+// Función para verificar si el usuario es gestor
+function isGestor() {
+    const userRol = localStorage.getItem('userRol');
+    return userRol === 'gestor';
+}
+
+// Función para verificar si está autenticado
+function isAuthenticated() {
+    const token = localStorage.getItem('jwtToken');
+    return !!token;
+}
+    let filaSeleccionada = null; 
+    let filaBicicletaSeleccionada = null; 
+    let estaciones = [];
+
+    // Cargar estaciones desde el backend
+    async function cargarEstaciones() {
+        try {
+            const res = await fetch("http://localhost:4000/station/stations");
+            estaciones = await res.json();
+
+            const tbody = document.querySelector("table tbody");
+            tbody.innerHTML = "";
+
+            estaciones.forEach(est => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${est.nombre}</td>
+                    <td>${est.codigoPostal}</td>
+                    <td>${est.capacidad}</td>
+                    <td>${est.capacidad - est.listaBicicletas.length}</td>
+                `;
+                row.addEventListener("click", () => seleccionarFila(row, est._id));
+                tbody.appendChild(row);
+            });
+        } catch (error) {
+            console.error("Error al cargar estaciones:", error);
+            alert("Error al obtener espacios.");
+        }
+    }
+
+    // Seleccionar fila de espacio
+    function seleccionarFila(fila, estacionId) {
+        document.querySelectorAll("table tbody tr").forEach(tr => tr.classList.remove("selected"));
+        fila.classList.add("selected");
+        filaSeleccionada = { fila, estacionId };
+    }
+
+    // Mostrar bicicletas del espacio seleccionado
+    document.querySelector("#boton button").addEventListener("click", async function (event) {
+        event.preventDefault();
+
+        if (!filaSeleccionada) {
+            alert("Selecciona un espacio primero.");
+            return;
+        }
+
+        // Eliminar tabla previa
+        const tablaVieja = document.getElementById("tablaBicicletas");
+        if (tablaVieja) tablaVieja.remove();
+
+        const botonViejo = document.getElementById("botonBorrar");
+        if (botonViejo) botonViejo.remove();
+
+        try {
+            const res = await fetch(`http://localhost:4000/station/stations/${filaSeleccionada.estacionId}/bikes`);
+            const bicicletas = await res.json();
+
+            const tabla = document.createElement("table");
+            tabla.id = "tablaBicicletas";
+            tabla.innerHTML = `
+                <thead>
+                    <tr><th>ID</th><th>Modelo</th></tr>
+                </thead>
+                <tbody>
+                    ${bicicletas.map(bici => `
+                        <tr onclick="seleccionarFilaBicicleta(this, '${bici._id}')">
+                            <td>${bici._id}</td>
+                            <td>${bici.modelo}</td>
+                        </tr>`).join("")}
+                </tbody>
+            `;
+            document.getElementById("contenido").appendChild(tabla);
+
+            // Botón de borrar bicicleta
+            const botonBorrar = document.createElement("button");
+            botonBorrar.id = "botonBorrar";
+            botonBorrar.textContent = "Borrar bicicleta";
+            botonBorrar.style.marginTop = "10px";
+            botonBorrar.addEventListener("click", borrarBicicleta);
+            document.getElementById("contenido").appendChild(botonBorrar);
+
+        } catch (error) {
+            console.error("Error al cargar bicicletas:", error);
+            alert("Error al obtener bicicletas.");
+        }
+    });
+
+    // Seleccionar bicicleta
+    function seleccionarFilaBicicleta(fila, bicicletaId) {
+        document.querySelectorAll("#tablaBicicletas tbody tr").forEach(tr => tr.classList.remove("selected"));
+        fila.classList.add("selected");
+        filaBicicletaSeleccionada = bicicletaId;
+    }
+
+    // Borrar bicicleta seleccionada
+    async function borrarBicicleta() {
+        if (!filaBicicletaSeleccionada) {
+            alert("Selecciona una bicicleta para borrar.");
+            return;
+        }
+
+        if (!confirm("¿Estás seguro de que quieres eliminar esta bicicleta?")) return;
+
+        try {
+            if (!isAuthenticated()) {
+        mensajeDiv.textContent = "Debes iniciar sesión para realizar esta acción.";
+        mensajeDiv.className = "error-message";
+        return;
+    }
+
+    // Verificar rol de gestor
+    if (!isGestor()) {
+        mensajeDiv.textContent = "No tienes permisos para crear estaciones. Se requiere rol de gestor.";
+        mensajeDiv.className = "error-message";
+        return;
+    }
+            const res = await fetch(`http://localhost:4000/bike/bikes/${filaBicicletaSeleccionada}`, {
+                method: "DELETE",
+                headers: getAuthHeaders(), 
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) throw new Error(data.error || "Error desconocido");
+
+            alert("¡Bicicleta eliminada correctamente!");
+            location.reload();
+
+        } catch (error) {
+            console.error("Error al borrar bicicleta:", error);
+            alert("No se pudo eliminar la bicicleta: " + error.message);
+        }
+    }
+
+    // Cargar estaciones al iniciar
+    document.addEventListener("DOMContentLoaded", cargarEstaciones);
+
+    // Cerrar sesión
+    document.addEventListener('DOMContentLoaded', function() {
+        const exitIcon = document.getElementById('exitIcon');
+        exitIcon.addEventListener('click', function() {
+            const confirmLogout = confirm('¿Quieres cerrar la sesión?');
+
+            if (confirmLogout) {
+                alert('¡Sesión cerrada exitosamente!');
+                window.location.href = "login.html"; 
+            } else {
+                console.log('El usuario canceló el cierre de sesión.');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

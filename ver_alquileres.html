@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Ver Alquileres - CityBike</title>
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+    <link rel="stylesheet" href="estilos_ver_alquileres.css">
+</head>
+<body>
+  
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id="menuheader">
+        <div id="imagen1">
+            <i class="lnr lnr-menu"></i>
+            <i class="lnr lnr-exit" id="exitIcon"></i>
+            <i class="lnr lnr-user"></i>
+        </div>
+        <div id="menu1">
+            <!-- Contenido del menú -->
+        </div>
+    </div>
+</div>
+
+<div id="migasdepan">
+    <ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="login.html">CityBike</a></li>
+        <li><a href="inicio_usuario.html">Inicio</a></li>
+        <li><a href="ver_alquileres.html">Ver alquileres</a></li>
+    </ul>
+</div>
+
+<div id="contenido">
+    <h1>Alquileres Activos</h1>
+    <table id="alquileres-activos">
+        <thead>
+            <tr>
+                <th>Bicicleta</th>
+                <th>Inicio alquiler</th>
+                <th>Fin alquiler</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Las filas se llenarán con JavaScript -->
+        </tbody>
+    </table>
+
+    <h1>Alquileres Pasados</h1>
+    <table id="alquileres-pasados">
+        <thead>
+            <tr>
+                <th>Bicicleta</th>
+                <th>Inicio alquiler</th>
+                <th>Fin alquiler</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Las filas se llenarán con JavaScript -->
+        </tbody>
+    </table>
+</div>
+
+<footer>
+    <div><p>CityBike Copyright 2024</p></div>
+    <div id="footer1">
+        <i class="lnr lnr-phone"></i>
+        <p>Teléfono Contacto</p>
+    </div>
+    <div id="footer2">
+        <i class="lnr lnr-eye"></i>
+        <p>Política de privacidad y cookies</p>
+    </div>
+</footer>
+
+<script>
+    function getAuthHeaders() {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+        throw new Error('No hay token de autenticación');
+    }
+    
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+}
+
+function isAuthenticated() {
+    const token = localStorage.getItem('jwtToken');
+    return !!token;
+}
+document.addEventListener('DOMContentLoaded', function() {
+    // Obtener el userId desde el almacenamiento local
+    const userId = localStorage.getItem('userId');
+    
+    // Verificar si el userId está disponible
+    if (!userId) {
+        alert('No se ha encontrado el ID de usuario. Por favor, inicia sesión.');
+        window.location.href = 'login.html';
+        return;
+    }
+
+    // Obtener el contenedor de las tablas
+    const tablaActivos = document.querySelector('#alquileres-activos tbody');
+    const tablaPasados = document.querySelector('#alquileres-pasados tbody');
+
+    // Función para cargar y mostrar los detalles de la bicicleta
+    async function cargarAlquileres(url, tabla) {
+        try {
+            const response = await fetch(url, {
+                headers: getAuthHeaders()
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Error ${response.status}`);
+            }
+            
+            const alquileres = await response.json();
+            tabla.innerHTML = '';
+            
+            for (const alquiler of alquileres) {
+                try {
+                    const bikeResponse = await fetch(`http://localhost:4000/bike/bikes/${alquiler.bicicleta}`, {
+                        headers: getAuthHeaders()
+                    });
+                    
+                    let textoBicicleta = "Bicicleta eliminada"; // Valor por defecto para bicis no encontradas
+                    
+                    if (bikeResponse.ok) {
+                        const bikeData = await bikeResponse.json();
+                        // Solo mostramos el modelo si la bici existe y tiene modelo
+                        if (bikeData.modelo) {
+                            textoBicicleta = bikeData.modelo;
+                        }
+                    }
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${textoBicicleta}</td>
+                        <td>${new Date(alquiler.horaInicio).toLocaleString()}</td>
+                        <td>${new Date(alquiler.horaFin).toLocaleString()}</td>
+                    `;
+                    
+                    // Añadir clase especial para bicis eliminadas
+                    if (textoBicicleta === "Bicicleta eliminada") {
+                        tr.classList.add('bicicleta-eliminada');
+                    }
+                    
+                    tabla.appendChild(tr);
+                    
+                } catch (error) {
+                    console.error('Error al obtener bicicleta:', error);
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>Bicicleta eliminada</td>
+                        <td>${new Date(alquiler.horaInicio).toLocaleString()}</td>
+                        <td>${new Date(alquiler.horaFin).toLocaleString()}</td>
+                    `;
+                    tr.classList.add('bicicleta-eliminada');
+                    tabla.appendChild(tr);
+                }
+            }
+            
+        } catch (error) {
+            console.error(`Error al cargar alquileres:`, error);
+            tabla.innerHTML = '<tr><td colspan="3">Error al cargar los datos</td></tr>';
+        }
+    }
+
+    // Cargar alquileres activos
+    cargarAlquileres(`http://localhost:4000/users/${userId}/alquileres/activos`, tablaActivos);
+    
+    // Cargar alquileres pasados
+    cargarAlquileres(`http://localhost:4000/users/${userId}/alquileres/pasados`, tablaPasados);
+
+    // Cerrar sesión
+    const exitIcon = document.getElementById('exitIcon');
+    exitIcon.addEventListener('click', function() {
+        const confirmLogout = confirm('¿Quieres cerrar la sesión?');
+        if (confirmLogout) {
+            alert('¡Sesión cerrada exitosamente!');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('jwtToken');
+            window.location.href = "login.html";
+        }
+    });
+});
+</script>
+
+</body>
+</html>

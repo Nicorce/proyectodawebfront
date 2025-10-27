@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Añadir bicicleta a espacio</title>
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+    <link rel="stylesheet" href="estilos_baja_bicicleta.css">
+</head>
+<body>
+
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id="menuheader">
+        <div id="imagen1">
+            <i class="lnr lnr-menu"></i>
+            <i class="lnr lnr-exit" id="exitIcon"></i>
+            <i class="lnr lnr-user"></i>
+        </div>
+        <div id="menu1">
+            
+        </div>
+    </div>
+</div>
+
+<div id="migasdepan">
+    <ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="login.html">CityBike</a></li>
+        <li><a href="inicio_usuario.html">Inicio</a></li>
+        <li><a href="consultar_estaciones.html">Consultar estaciones</a></li>
+    </ul>
+</div>
+
+<div id="contenido">
+    <h1>Consultar estaciones</h1>
+    <h2>Reserve o alquile una bicicleta de un espacio</h2>
+
+    <!-- Filtros para la tabla de estaciones -->
+    <div id="filtros">
+        <input type="text" id="filtroNombre" placeholder="Filtrar por nombre" oninput="filtrarEstaciones()">
+        <input type="text" id="filtroCodigoPostal" placeholder="Filtrar por código postal" oninput="filtrarEstaciones()">
+        <input type="number" id="filtroEspaciosLibres" placeholder="Espacios libres min." oninput="filtrarEstaciones()">
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Espacio</th>
+                <th>Código Postal</th>
+                <th>Capacidad máxima</th>
+                <th>Espacio libre</th>
+            </tr>
+        </thead>
+        <tbody id="tablaEstaciones">
+           
+        </tbody>
+    </table>
+
+    <div class="form-group" id="boton">
+        <button type="submit">Ver bicicletas del espacio</button>
+    </div>
+</div>
+
+<footer>
+    <div><p>CityBike Copyright 2024</p></div>
+    <div id="footer1">
+        <i class="lnr lnr-phone"></i>
+        <p>Teléfono Contacto</p>
+    </div>
+    <div id="footer2">
+        <i class="lnr lnr-eye"></i>
+        <p>Política de privacidad y cookies</p>
+    </div>
+</footer>
+
+<!-- Cargar React. -->
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+<script>
+
+function getAuthHeaders() {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+        throw new Error('No hay token de autenticación');
+    }
+    
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+}
+
+function isAuthenticated() {
+    const token = localStorage.getItem('jwtToken');
+    return !!token;
+}
+
+const userId = localStorage.getItem('userId');
+// Verificar si el userId está disponible
+function verificarSesion() {
+
+    if (!userId) {
+        alert('No se ha encontrado el ID de usuario. Por favor, inicia sesión.');
+        window.location.href = 'login.html';  // Redirigir al login si no hay userId
+        return;
+    }
+}
+
+    let filaSeleccionada = null;
+    let bicicletaSeleccionada = null;
+    let estaciones = [];
+
+    // Cargar estaciones desde el backend
+    async function cargarEstaciones() {
+        try {
+        	
+            const res = await fetch("http://localhost:4000/station/stations");
+            estaciones = await res.json();
+
+            const tbody = document.querySelector("#tablaEstaciones");
+            tbody.innerHTML = "";
+
+            estaciones.forEach(est => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${est.nombre}</td>
+                    <td>${est.codigoPostal}</td>
+                    <td>${est.capacidad}</td>
+                    <td>${est.capacidad - est.listaBicicletas.length}</td>
+                `;
+                row.addEventListener("click", () => seleccionarFila(row, est._id));
+                tbody.appendChild(row);
+            });
+        } catch (error) {
+            console.error("Error al cargar estaciones:", error);
+            alert("Error al obtener espacios.");
+        }
+    }
+
+    // Filtrar estaciones según los valores de los filtros
+    function filtrarEstaciones() {
+        const filtroNombre = document.getElementById("filtroNombre").value.toLowerCase();
+        const filtroCodigoPostal = document.getElementById("filtroCodigoPostal").value;
+        const filtroEspaciosLibres = document.getElementById("filtroEspaciosLibres").value;
+
+        const filas = document.querySelectorAll("#tablaEstaciones tr");
+        
+        filas.forEach(fila => {
+            const nombre = fila.cells[0].textContent.toLowerCase();
+            const codigoPostal = fila.cells[1].textContent;
+            const espaciosLibres = parseInt(fila.cells[3].textContent);
+
+            let coincide = true;
+
+            if (filtroNombre && !nombre.includes(filtroNombre)) coincide = false;
+            if (filtroCodigoPostal && !codigoPostal.includes(filtroCodigoPostal)) coincide = false;
+            if (filtroEspaciosLibres && espaciosLibres < parseInt(filtroEspaciosLibres)) coincide = false;
+
+            fila.style.display = coincide ? "" : "none";
+        });
+    }
+
+    // Seleccionar fila de espacio
+    function seleccionarFila(fila, estacionId) {
+        // Elimina la clase 'selected' de todas las filas
+        document.querySelectorAll("table tbody tr").forEach(tr => tr.classList.remove("selected"));
+        
+        // Añade la clase 'selected' a la fila seleccionada
+        fila.classList.add("selected");
+        filaSeleccionada = { fila, estacionId };
+    }
+
+    document.querySelector("#boton button").addEventListener("click", async function (event) {
+    event.preventDefault();
+
+    if (!filaSeleccionada) {
+        alert("Selecciona un espacio primero.");
+        return;
+    }
+
+    // Eliminar tabla previa
+    const tablaVieja = document.getElementById("tablaBicicletas");
+    if (tablaVieja) tablaVieja.remove();
+
+    const botonViejo = document.getElementById("botonBorrar");
+    if (botonViejo) botonViejo.remove();
+
+    try {
+        const res = await fetch(`http://localhost:4000/station/stations/${filaSeleccionada.estacionId}/bikes`);
+        const bicicletas = await res.json();
+
+        // Filtrar solo las bicicletas disponibles
+        const bicicletasDisponibles = bicicletas.filter(bici => bici.disponible);
+
+        const tabla = document.createElement("table");
+        tabla.id = "tablaBicicletas";
+        tabla.innerHTML = `
+            <thead>
+                <tr><th>Modelo</th></tr>
+            </thead>
+            <tbody>
+                ${bicicletasDisponibles.map(bici => `
+                    <tr onclick="seleccionarFilaBicicleta(this, '${bici._id}')" data-bicicleta-id="${bici._id}">
+                        <td>${bici.modelo}</td>
+                    </tr>`).join("")}
+            </tbody>
+        `;
+        document.getElementById("contenido").appendChild(tabla);
+
+    } catch (error) {
+        console.error("Error al cargar bicicletas:", error);
+        alert("Error al obtener bicicletas.");
+    }
+});
+    // Seleccionar bicicleta
+    function seleccionarFilaBicicleta(fila, bicicletaId) {
+    // Si no se pasa el ID como parámetro, lo obtenemos del data attribute
+    const idBicicleta = bicicletaId || fila.getAttribute('data-bicicleta-id');
+    
+    // Elimina la clase 'selected' de todas las filas
+    document.querySelectorAll("#tablaBicicletas tr").forEach(tr => tr.classList.remove("selected"));
+    
+    // Añade la clase 'selected' a la fila seleccionada
+    fila.classList.add("selected");
+    bicicletaSeleccionada = idBicicleta;
+
+    // Crear los botones de Reserva y Alquiler
+    const botonReserva = document.createElement("button");
+    botonReserva.textContent = "Reservar";
+    botonReserva.onclick = () => crearReserva();
+
+    const botonAlquilar = document.createElement("button");
+    botonAlquilar.textContent = "Alquilar";
+    botonAlquilar.onclick = () => crearAlquiler();
+
+    const botonContainer = document.createElement("div");
+    botonContainer.appendChild(botonReserva);
+    botonContainer.appendChild(botonAlquilar);
+
+    // Añadir los botones debajo de la tabla de bicicletas
+    const contenido = document.getElementById("contenido");
+    const existingButtons = document.getElementById("botonBorrar");
+    if (existingButtons) {
+        existingButtons.remove();
+    }
+    botonContainer.id = "botonBorrar";
+    contenido.appendChild(botonContainer);
+}
+// Crear una reserva (función modificada)
+async function crearReserva() {
+    const now = new Date();
+    const horaInicio = now.toISOString();
+    now.setHours(now.getHours() + 2); // Sumar 2 horas
+    const horaCaducidad = now.toISOString();
+
+    try {
+        if (!isAuthenticated()) {
+            alert("Debes iniciar sesión para realizar esta acción.");
+            return;
+        }
+        
+        if (!userId || !bicicletaSeleccionada || !filaSeleccionada) {
+            alert("Faltan datos para hacer la reserva.");
+            return;
+        }
+
+        const res = await fetch(`http://localhost:4000/bike/bikes/${bicicletaSeleccionada}/reservar`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ 
+                horaInicio, 
+                horaCaducidad,
+                estacionId: filaSeleccionada.estacionId 
+            })
+        });
+
+        if (!res.ok) {
+            const errorData = await res.json();
+            throw new Error(errorData.error || "Error en la reserva");
+        }
+
+        const data = await res.json();
+        alert(`Reserva creada exitosamente. ID: ${data.reservaId}`);
+        
+        // Actualizar la lista de estaciones y bicicletas
+        await cargarEstaciones();
+    } catch (error) {
+        console.error("Error al reservar bicicleta:", error);
+        alert(`Error al crear la reserva: ${error.message}`);
+    }
+}
+
+// Crear un alquiler 
+async function crearAlquiler() {
+    const now = new Date();
+    const horaInicio = now.toISOString();
+    now.setHours(now.getHours() + 2); // Sumar 2 horas
+    const horaFin = now.toISOString();
+
+    try {
+        if (!isAuthenticated()) {
+            alert("Debes iniciar sesión para realizar esta acción.");
+            return;
+        }
+        
+        if (!userId || !bicicletaSeleccionada || !filaSeleccionada) {
+            alert("Faltan datos para hacer el alquiler.");
+            return;
+        }
+
+        const res = await fetch(`http://localhost:4000/bike/bikes/${bicicletaSeleccionada}/alquilar`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ 
+                horaInicio, 
+                horaFin,
+                estacionId: filaSeleccionada.estacionId 
+            })
+        });
+
+        if (!res.ok) {
+            const errorData = await res.json();
+            throw new Error(errorData.error || "Error en el alquiler");
+        }
+
+        const data = await res.json();
+        alert(`Alquiler creado exitosamente. ID: ${data.alquilerId}`);
+        
+        // Actualizar la lista de estaciones y bicicletas
+        await cargarEstaciones();
+    } catch (error) {
+        console.error("Error al alquilar bicicleta:", error);
+        alert(`Error al crear el alquiler: ${error.message}`);
+    }
+}
+
+    
+
+    document.addEventListener("DOMContentLoaded", function () {
+        verificarSesion();
+        cargarEstaciones();
+
+        const exitIcon = document.getElementById('exitIcon');
+        exitIcon.addEventListener('click', function () {
+            const confirmLogout = confirm('¿Quieres cerrar la sesión?');
+            if (confirmLogout) {
+                alert('¡Sesión cerrada exitosamente!');
+                window.location.href = "login.html";
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Add React in One Minute</title>
+    <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+    <link rel="stylesheet" href="inicio.css">
+</head>
+
+<body>
+<div id="header">
+    <div id="titulo1">
+        <p>CityBike</p>
+    </div>
+    <div id="menuheader">
+        <div id="imagen1">
+            <i class="lnr lnr-menu"></i>
+            <i class="lnr lnr-exit" id="exitIcon"></i>
+            <i class="lnr lnr-user"></i>
+        </div>
+        <div id="menu1">
+            <!-- Contenido del menú -->
+        </div>
+    </div>
+</div>
+<div id="migasdepan">
+    <ul class="breadcrumbs" id="breadcrumbs">
+        <li><a href="inicio.html">CityBike</a></li>
+        <li><a href="inicio.html">Inicio</a></li>
+        <li><a href="#">Dejar bicicleta</a></li>
+    </ul>
+</div>
+
+<div id="opciones">
+    <h2>Servicios disponibles:</h2>
+    <!-- Elemento select para el desplegable -->
+    <select id="servicioSelect">
+        <option value="dejar">Dejar bicicleta</option>
+    </select>
+</div>
+
+<div id="dejar" class="servicio">
+    <h2>Dejar Bicicleta</h2>
+    <button id="botondejar">Dejar</button>
+    <p>Introduce la estacion:</p>
+    <input type="text" id="inputbicicleta" placeholder="Escribe aquí..." />
+</div>
+
+<footer>
+    <div><p>CityBike Copyright 2024</p></div>
+    <div><i class="lnr lnr-phone"></i>
+        <p>Teléfono Contacto</p>
+    </div>
+    <div><i class="lnr lnr-eye"></i>
+        <p>Politica de privacidad y cookies</p>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const exitIcon = document.getElementById('exitIcon');
+        const servicioSelect = document.getElementById('servicioSelect');
+        const servicios = document.querySelectorAll('.servicio');
+
+        // Ocultar todas las secciones de servicio al cargar la página
+        servicios.forEach(servicio => servicio.style.display = 'none');
+
+        // Mostrar la sección seleccionada al cargar la página
+        const selectedServicio = servicioSelect.value;
+        document.getElementById(selectedServicio).style.display = 'block';
+
+        // Agregar un evento de cambio al select
+        servicioSelect.addEventListener('change', function() {
+            // Ocultar todas las secciones de servicio
+            servicios.forEach(servicio => servicio.style.display = 'none');
+
+            // Mostrar la sección seleccionada
+            const selectedServicio = servicioSelect.value;
+            document.getElementById(selectedServicio).style.display = 'block';
+        });
+
+        // Agregar un evento de clic al icono de salida
+        exitIcon.addEventListener('click', function() {
+            // Mostrar una ventana emergente para confirmar el cierre de sesión
+            const confirmLogout = confirm('¿Quieres cerrar la sesión?');
+
+            // Si el usuario confirma el cierre de sesión, realiza la acción
+            if (confirmLogout) {
+                // Aquí puedes añadir la lógica para cerrar la sesión (por ejemplo, redirigir a la página de inicio de sesión)
+                alert('¡Sesión cerrada exitosamente!');
+                // Simular redirección a la página de inicio de sesión
+                window.location.href = "login.html"; 
+            } else {
+                // Si el usuario cancela, no hacer nada
+                console.log('El usuario canceló el cierre de sesión.');
+            }
+        });
+    });
+</script>
+<script>
+    // Obtener el elemento select por su ID
+    const colorSelect = document.getElementById('servicioSelect');
+
+    // Agregar un evento de cambio al select
+    servicioSelect.addEventListener('change', function() {
+        // Obtener el valor seleccionado
+        const selectedServicio = servicioSelect.value;
+        console.log('Servicio seleccionado:', selectedServicio);
+    });
+</script>
+</body>
+</html>

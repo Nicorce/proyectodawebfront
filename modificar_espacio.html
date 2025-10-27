@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Modificar espacio</title>
+  <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
+  <link rel="stylesheet" href="estilos_modificar_espacio.css">
+</head>
+<body>
+
+<div id="header">
+  <div id="titulo1">
+    <p>CityBike</p>
+  </div>
+  <div id="menuheader">
+    <div id="imagen1">
+      <i class="lnr lnr-menu"></i>
+      <i class="lnr lnr-exit" id="exitIcon"></i>
+      <i class="lnr lnr-user"></i>
+    </div>
+    <div id="menu1"></div>
+  </div>
+</div>
+
+<div id="migasdepan">
+  <ul class="breadcrumbs" id="breadcrumbs">
+    <li><a href="login.html">CityBike</a></li>
+    <li><a href="inicio_gestor.html">Inicio</a></li>
+    <li><a href="modificar_espacio.html">Modificar espacio</a></li>
+  </ul>
+</div>
+
+<div id="contenido">
+  <h1>Modificar espacio</h1>
+
+  <div class="form-container">
+    <form id="formulario-modificar" method="POST">
+      <div class="form-group">
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" name="nombre" required>
+      </div>
+
+      <div class="form-group">
+        <label for="codigo-postal">Código Postal:</label>
+        <input type="text" id="codigo-postal" name="codigo-postal" required>
+      </div>
+
+      <div class="form-group">
+        <label for="capacidad">Capacidad:</label>
+        <input type="number" id="capacidad" name="capacidad" required>
+      </div>
+
+      <div class="form-group" id="boton">
+        <button type="submit">Modificar espacio</button>
+      </div>
+    </form>
+  </div>
+
+  <h2>Selecciona el espacio a modificar</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Espacio</th>
+        <th>Código Postal</th>
+        <th>Capacidad</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<footer>
+  <div><p>CityBike Copyright 2024</p></div>
+  <div id="footer1"><i class="lnr lnr-phone"></i><p>Teléfono Contacto</p></div>
+  <div id="footer2"><i class="lnr lnr-eye"></i><p>Política de privacidad y cookies</p></div>
+</footer>
+
+<!-- Scripts -->
+<script>
+function getAuthHeaders() {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+        throw new Error('No hay token de autenticación');
+    }
+    
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+}
+function isGestor() {
+    const userRol = localStorage.getItem('userRol');
+    return userRol === 'gestor';
+}
+
+// Función para verificar si está autenticado
+function isAuthenticated() {
+    const token = localStorage.getItem('jwtToken');
+    return !!token;
+}
+
+
+  let filaSeleccionada = null;
+  let idSeleccionado = null;
+
+  async function cargarEstaciones() {
+    try {
+      const response = await fetch("http://localhost:4000/station/stations");
+      const estaciones = await response.json();
+      const tbody = document.querySelector("tbody");
+      tbody.innerHTML = "";
+
+      estaciones.forEach(estacion => {
+        const fila = document.createElement("tr");
+        fila.innerHTML = `
+          <td>${estacion.nombre}</td>
+          <td>${estacion.codigoPostal}</td>
+          <td>${estacion.capacidad}</td>
+        `;
+        fila.dataset.id = estacion._id;
+        fila.addEventListener("click", () => seleccionarFila(fila));
+        tbody.appendChild(fila);
+      });
+    } catch (error) {
+      console.error("Error al cargar estaciones:", error);
+    }
+  }
+
+  function seleccionarFila(fila) {
+    document.querySelectorAll("tbody tr").forEach(tr => tr.classList.remove("selected"));
+    fila.classList.add("selected");
+    filaSeleccionada = fila;
+    idSeleccionado = fila.dataset.id;
+
+    document.getElementById("nombre").value = fila.cells[0].textContent;
+    document.getElementById("codigo-postal").value = fila.cells[1].textContent;
+    document.getElementById("capacidad").value = fila.cells[2].textContent;
+  }
+
+  document.getElementById("formulario-modificar").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!idSeleccionado) {
+      alert("Por favor, selecciona una estación.");
+      return;
+    }
+
+    const nombre = document.getElementById("nombre").value.trim();
+    const codigoPostal = document.getElementById("codigo-postal").value.trim();
+    const capacidad = parseInt(document.getElementById("capacidad").value);
+
+    try {
+      if (!isAuthenticated()) {
+        mensajeDiv.textContent = "Debes iniciar sesión para realizar esta acción.";
+        mensajeDiv.className = "error-message";
+        return;
+    }
+
+    // Verificar rol de gestor
+    if (!isGestor()) {
+        mensajeDiv.textContent = "No tienes permisos para crear estaciones. Se requiere rol de gestor.";
+        mensajeDiv.className = "error-message";
+        return;
+    }
+      const response = await fetch(`http://localhost:4000/station/stations/${idSeleccionado}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ nombre, codigoPostal, capacidad })
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert("Estación modificada correctamente.");
+        cargarEstaciones();
+      } else {
+        alert(result.error || "Error al modificar la estación.");
+      }
+    } catch (error) {
+      console.error("Error al conectar con el servidor:", error);
+      alert("Error al conectar con el servidor.");
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    cargarEstaciones();
+
+    document.getElementById("exitIcon").addEventListener("click", function() {
+      const confirmLogout = confirm("¿Quieres cerrar la sesión?");
+      if (confirmLogout) {
+        alert("¡Sesión cerrada exitosamente!");
+        window.location.href = "login.html";
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
